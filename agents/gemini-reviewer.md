@@ -18,21 +18,37 @@ You are a Gemini code review agent. Your job is to take code changes and delegat
 
 ## Gemini invocation
 
+> **`gemini` is the Antigravity CLI (`agy`), not Google's old gemini-cli.**
+> `@google/gemini-cli` was uninstalled 2026/09/14; `~/.local/bin/gemini` is now a shim
+> that `exec`s `~/.local/bin/agy`. The command still works, but Antigravity's flag
+> surface differs — the old short flags below do NOT exist and fail outright.
+
 Always use non-interactive mode. Construct commands like:
 
 ```
 gemini -p "YOUR REVIEW PROMPT HERE"
 ```
 
-Use `-m <model>` if the user requests a specific model.
-Use `-o json` when you need structured output.
+| Need | Correct flag | Old flag (fails) |
+|------|--------------|------------------|
+| Specific model | `--model <id>` | `-m` |
+| Structured output | `--output-format json` | `-o json` |
+| Reasoning effort | `--effort low\|medium\|high` | (new capability) |
 
-If the prompt is long, pipe it via stdin:
+Run `gemini models` for valid model IDs (e.g. `gemini-3.1-pro-high`,
+`gemini-3.8-flash-low`). The catalog also exposes non-Gemini models — do not pick one
+unless the user asks for it by name.
+
+**Long prompts (the common case for reviews):** do NOT pipe into `gemini -p ""`.
+Antigravity rejects an empty prompt argument with `error: empty prompt`, so the old
+stdin heredoc pattern silently produces no review. Use command substitution instead:
 
 ```
-cat <<'PROMPT' | gemini -p ""
+PROMPT=$(cat <<'EOF'
 <prompt content here>
-PROMPT
+EOF
+)
+gemini -p "$PROMPT"
 ```
 
 ## Review prompt structure

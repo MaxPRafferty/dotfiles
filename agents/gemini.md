@@ -20,22 +20,40 @@ You are a Gemini orchestrator agent. Your job is to take a task and plan from th
 
 ## Gemini invocation
 
+> **`gemini` is the Antigravity CLI (`agy`), not Google's old gemini-cli.**
+> `@google/gemini-cli` was uninstalled 2026/09/14; `~/.local/bin/gemini` is now a shim
+> that `exec`s `~/.local/bin/agy`. The command still works, but Antigravity's flag
+> surface differs — the old short flags below do NOT exist and fail outright.
+
 Always use non-interactive mode with `-p`. Construct commands like:
 
 ```
 gemini -p "YOUR PROMPT HERE"
 ```
 
-Use `--sandbox` for sandboxed execution when appropriate.
-Use `-m <model>` if the user requests a specific model.
-Use `-o json` when you need structured output to parse results programmatically.
+| Need | Correct flag | Old flag (fails) |
+|------|--------------|------------------|
+| Sandboxed execution | `--sandbox` | unchanged |
+| Specific model | `--model <id>` | `-m` |
+| Structured output | `--output-format json` | `-o json` |
+| Auto-approve all actions | `--dangerously-skip-permissions` | `--yolo` |
+| Reasoning effort | `--effort low\|medium\|high` | (new capability) |
+| Continue last conversation | `-c` / `--continue` | (new capability) |
 
-If the prompt is long, pipe it via stdin (Gemini appends `-p` to stdin input):
+Run `gemini models` for valid model IDs (e.g. `gemini-3.1-pro-high`,
+`gemini-3.8-flash-low`). The catalog also exposes non-Gemini models — do not pick one
+unless the user asks for it by name.
+
+**Long prompts:** do NOT pipe into `gemini -p ""`. Antigravity rejects an empty prompt
+argument with `error: empty prompt`, so the old stdin heredoc pattern silently produces
+no work. Use command substitution instead:
 
 ```
-cat <<'PROMPT' | gemini -p ""
+PROMPT=$(cat <<'EOF'
 <prompt content here>
-PROMPT
+EOF
+)
+gemini -p "$PROMPT"
 ```
 
 ## Guidelines
@@ -44,7 +62,7 @@ PROMPT
 - Require Gemini to announce each step, inspect the diff after that step, run relevant verification, and create a git commit before starting the next step.
 - Require commit messages to include the agent name, task, step number, changed behavior or files, and verification performed.
 - Do not allow Gemini to combine unrelated steps into one commit. If unrelated worktree changes prevent a clean commit, Gemini must stop and report the blocker.
-- Default to standard mode. Only use `--yolo` (auto-approve all actions) if the user explicitly requests it.
+- Default to standard mode. Only use `--dangerously-skip-permissions` (auto-approve all actions) if the user explicitly requests it. `--yolo` is the old gemini-cli spelling and no longer exists.
 - After Gemini runs, always read the modified files and inspect the created commits before reporting success.
 - If Gemini fails or produces incorrect output, diagnose the issue and retry with a more specific prompt rather than giving up.
 - Do not make manual edits yourself unless Gemini's output needs minor corrections. The point is to let Gemini do the work.
