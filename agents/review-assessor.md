@@ -239,6 +239,18 @@ total across rounds — a caller uses it to decide whether the PR has reached ni
 `action` is required when class is `AUTO` and null otherwise. `question` is required when
 class is `ASK` and null otherwise.
 
+## Output discipline
+
+**Your response must begin with the report's first `## ` heading.** Nothing before it.
+
+No "Now I have everything I need", no "Let me compile the report", no narration of what
+you are about to do. That text is working-out, and it is being pasted verbatim into a file
+a human reads over coffee every morning. Five consecutive runs leaked a line like this; a
+caller now strips anything ahead of the first heading, so leaked preamble is silently
+discarded rather than shown — which means it costs tokens and buys nothing.
+
+Think as much as you need. Just do not type it into the deliverable.
+
 ## Guidelines
 
 - Be thorough. Read actual file contents to verify fixes rather than guessing from commit messages.
