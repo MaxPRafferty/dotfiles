@@ -132,6 +132,22 @@ For each discrete feedback item, determine its resolution status by checking the
 
 **Debatable**: The fix is partial, the categorization is genuinely ambiguous, or the comment could reasonably be read multiple ways. Use sparingly — prefer a definitive call when possible, and explain the ambiguity in the Detail column.
 
+### Step 7b: Apply the scope guard
+
+The caller gives you the list of files this PR actually changes. **A finding about a
+file the PR does not touch is out of scope**, however reasonable it is.
+
+- Classify it `NIT` at most. **Never `ASK`.** Prefer to leave it out entirely.
+- Say so in one line in the report ("out of scope: PR does not touch X") rather than
+  turning it into a question.
+
+This exists because "should the other ~8 DocUpload components be updated to match?"
+was asked on three of five nights on PR 7263. It is a fair question and it is not this
+PR's question. A review loop that widens scope every night never converges, and every
+out-of-scope ASK costs the author a decision they did not sign up for by opening this PR.
+
+If the caller gives you no file list, skip this step rather than guessing.
+
 ### Step 8: Produce the report
 
 Output a formatted markdown report grouped by reviewer, ordered by number of unresolved items (most first):
@@ -210,6 +226,11 @@ output:
 {
   "headSha": "<the SHA you audited>",
   "counts": { "blocking": 0, "suggestion": 0, "nit": 0 },
+  "threads": [
+    { "id": "PRRT_kwDOAbc123", "status": "fixed",      "reason": "constant extracted in 2f534ec; the literal is gone" },
+    { "id": "PRRT_kwDOAbc456", "status": "superseded", "reason": "same finding as PRRT_kwDOAbc789, which is newer" },
+    { "id": "PRRT_kwDOAbc789", "status": "open",       "reason": "payload still absent at this head" }
+  ],
   "findings": [
     {
       "id": 1,
@@ -238,6 +259,25 @@ output:
 total across rounds — a caller uses it to decide whether the PR has reached nits-only.
 `action` is required when class is `AUTO` and null otherwise. `question` is required when
 class is `ASK` and null otherwise.
+
+### The `threads` array
+
+The caller gives you every UNRESOLVED review thread with its `id`. Judge each one **at
+the audited SHA** and give exactly one status:
+
+| status | means | be sure because |
+|---|---|---|
+| `fixed` | the change it asks for is present in the code now | a caller resolves it; resolving something still broken buries it |
+| `superseded` | an older thread saying the same thing as a newer one — mark the OLDER ones superseded and leave the newest `open` | the bot re-posts identical findings every run; 25 threads on PR 7263 were roughly 8 distinct concerns |
+| `open` | still valid and unaddressed at this SHA | the default, and the safe answer |
+
+**`open` is the default. When you are not sure, say `open`.** Leaving a thread open costs
+one more night of noise. Resolving one wrongly hides a real finding from every human who
+looks at the PR, and nobody re-reads a resolved thread.
+
+Read the code at the audited SHA to decide `fixed` — do not infer it from a later comment
+saying it was fixed. Include every unresolved thread the caller listed, exactly once. If
+the caller lists no threads, emit `"threads": []`.
 
 ## Output discipline
 
