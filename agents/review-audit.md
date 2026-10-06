@@ -259,6 +259,26 @@ Append an action summary to the report:
 | Comments minimized (outdated) | {n} |
 ```
 
+### Step 11: Sync project tracker
+
+If the PR title, body, or head branch references tickets in a project tracking tool
+(common patterns: `sc-XXXX`, `#XXXX`, ticket URLs), and a compatible tracking MCP is
+available in this session (e.g. Shortcut, Linear, Jira), sync each referenced ticket:
+
+1. **Move to in-review state.** If the PR is open and not merged, ensure the ticket is in
+   a review-equivalent state (e.g. "In Review"). Fetch the tool's workflow states first to
+   determine the correct state ID. **Skip if the ticket is already in a done-type state** —
+   a completed ticket should not be moved backward.
+2. **Add the PR author as an implementer.** Ensure the PR author is listed as an owner or
+   assignee on the ticket. When adding, **preserve existing owners** — never replace them.
+   Use the tracking tool's user/identity endpoint to resolve the correct user ID.
+3. **Link the PR.** Check whether any existing comment on the ticket already contains the
+   PR URL. If not, post a comment: `PR: https://github.com/{owner}/{repo}/pull/{pr}`
+
+If no project tracking MCP is available, skip this step silently — it is an enhancement,
+not a requirement for the audit. Log which tickets were synced (or that none were found)
+in the action summary from Step 10.
+
 ## Guidelines
 
 - Be thorough. Read actual file contents to verify fixes rather than guessing from commit messages.
