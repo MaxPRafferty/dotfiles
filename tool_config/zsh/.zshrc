@@ -103,6 +103,10 @@ export VISUAL=vim
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
+# Local LLM server (frees ~7 GB VRAM when off, for gaming)
+alias lammon="systemctl --user start llama-server"
+alias lammoff="systemctl --user stop llama-server"
+
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 export PATH="$HOME/.local/bin:$PATH"
