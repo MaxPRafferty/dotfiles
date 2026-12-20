@@ -177,6 +177,10 @@ if [[ "$TIER" == "baseline" || "$TIER" == "full" ]]; then
 
   yay -S --noconfirm caffeine-ng
 
+  # ── [baseline+] Toshy (Mac-style keyboard shortcuts) ──────────────────────────
+
+  bash "$DOTFILES_DIR/toshy.sh" || echo "toshy: setup failed; re-run 'bash toshy.sh' later"
+
   # ── [baseline+] VSCode settings symlink (Linux path) ──────────────────────────
 
   VSCODE_DIR="$HOME/.config/Code/User"

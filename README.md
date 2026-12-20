@@ -72,6 +72,7 @@ all tools needed for daily productivity and development work.
 | pyenv | Python version manager | Brew / install script | — |
 | Python | Scripting / data | via pyenv | — |
 | Rectangle *(macOS only)* | Window management | Cask | — |
+| Toshy *(Linux only)* | Mac-style keyboard shortcuts | `toshy.sh` (git) | `tool_config/toshy/` |
 | SSH config | Key/host config | — | `tool_config/ssh/` |
 
 ---
@@ -87,6 +88,28 @@ Everything in Baseline plus **convenience and entertainment** tools.
 
 ---
 
+## Mac-style Shortcuts on Linux
+
+`toshy.sh` runs as part of the baseline tier, or on its own from a desktop
+terminal (`bash toshy.sh`). It installs [Toshy](https://github.com/RedBearAK/toshy)
+if needed (interactive; reboot afterwards) and applies the customizations below.
+Edit them in `tool_config/toshy/` and re-run the script; it replaces Toshy's
+`user_custom_modmaps` and `user_apps` sections, backing up the old config.
+
+On a PC keyboard, Cmd is the Alt key and Option is the Windows key.
+
+| Shortcut | Action | Desktops |
+|----------|--------|----------|
+| Caps Lock | Acts as Option | All |
+| Option+Arrows | Tile window | KDE, GNOME, Cinnamon |
+| Option+F | Maximize (KDE) / full screen (others) | KDE, GNOME, Cinnamon |
+| Ctrl+Up | Overview, like Mission Control | KDE |
+| Cmd+Shift+4 | Screenshot an area | KDE |
+
+On KDE it also adds virtual desktops until there are four.
+
+---
+
 ## Repository Structure
 
 ```
@@ -96,12 +119,14 @@ dotfiles/
 ├── debian/setup.sh       # Debian/Ubuntu-specific installs
 ├── redhat/setup.sh       # RHEL/Fedora/CentOS-specific installs
 ├── arch/setup.sh         # Arch Linux-specific installs
+├── toshy.sh              # Linux: installs Toshy + applies tool_config/toshy
 ├── tool_config/
 │   ├── vim/              # Vim config
 │   ├── bash/             # Bash config
 │   ├── zsh/              # Zsh / oh-my-zsh config
 │   ├── p10k/             # Powerlevel10k config
 │   ├── vscode/           # VSCode settings
+│   ├── toshy/            # Toshy (Mac-style shortcuts) customizations
 │   └── ssh/              # SSH client config
 ├── DESIGN.md             # Design principles
 └── allowed-commands.txt  # Claude Code pre-approved read-only commands

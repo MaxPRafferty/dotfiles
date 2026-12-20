@@ -158,6 +158,10 @@ if [[ "$TIER" == "baseline" || "$TIER" == "full" ]]; then
 
   sudo apk add --no-cache caffeine
 
+  # ── [baseline+] Toshy (Mac-style keyboard shortcuts) ──────────────────────────
+
+  bash "$DOTFILES_DIR/toshy.sh" || echo "toshy: setup failed; re-run 'bash toshy.sh' later"
+
   # ── [baseline+] VSCode settings symlink (Linux path) ──────────────────────────
 
   VSCODE_DIR="$HOME/.config/Code/User"
